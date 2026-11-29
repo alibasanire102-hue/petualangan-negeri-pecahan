@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petualangan Negeri Pecahan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:linear-gradient(135deg,#d9f3ff,#eee2ff);color:#26334a;display:flex;justify-content:center;align-items:center;padding:20px}
+.game{width:100%;max-width:720px;background:white;border-radius:25px;padding:28px;box-shadow:0 12px 35px #65758b33;text-align:center}
+h1{color:#6546a5;margin:8px 0}h2{color:#6546a5}p{line-height:1.6}.character{font-size:65px;margin:10px}.subtitle{color:#68758b}
+button{border:0;border-radius:14px;padding:13px 20px;font-size:16px;font-weight:bold;cursor:pointer;margin:7px;transition:.2s}
+button:hover{transform:translateY(-2px)}.primary{background:#7655c9;color:white}
+.option{display:block;width:100%;background:#f0edff;color:#3d3762;text-align:left;border:2px solid #ded5ff}
+.option:hover{background:#e1d8ff}.option:disabled{cursor:default;opacity:1}
+.correct{background:#d8f6df!important;border-color:#56b96c!important}.wrong{background:#ffe0e0!important;border-color:#e57b7b!important}
+.hidden{display:none}.progress{height:12px;background:#eee;border-radius:20px;overflow:hidden;margin:15px 0}
+.bar{height:100%;width:0;background:#8b6cdb;transition:.3s}.meta{display:flex;justify-content:space-between;color:#6e6880;font-weight:bold}
+.picture{font-size:48px;margin:12px}.fraction{font-size:30px;font-weight:bold;color:#6848aa}
+.feedback{padding:12px;border-radius:12px;margin:15px 0;font-weight:bold}.good{background:#e1f7e5;color:#24733b}.bad{background:#fff0dc;color:#945b16}
+.small{font-size:13px;color:#7a8291}
+</style>
+</head>
+<body>
+<main class="game">
+<section id="home">
+<div class="character">🏰🧭</div><h1>Petualangan Negeri Pecahan</h1>
+<p class="subtitle">Misi Menaklukkan Tantangan Pecahan!</p><div class="picture">⭐ 🌳 🗝️ 🌈</div>
+<p>Hai, Penjelajah! Siap menguji kemampuanmu dalam membandingkan dan mengurutkan pecahan?</p>
+<button class="primary" onclick="startGame()">MULAI PETUALANGAN 🚀</button>
+<p class="small">Matematika Kelas IV SD/MI</p>
+</section>
+<section id="quiz" class="hidden">
+<div class="meta"><span id="level">Level 1</span><span id="score">⭐ 0</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="character" id="icon">🚪</div><h2 id="title">Gerbang Pengenalan Pecahan</h2>
+<p id="question"></p><div id="visual"></div><div id="options"></div>
+<div id="feedback" class="hidden feedback"></div>
+<button id="next" class="primary hidden" onclick="nextQuestion()">LANJUT ➜</button>
+</section>
+<section id="result" class="hidden">
+<div class="character">🏆🎉</div><h1>Petualangan Selesai!</h1><p>Hebat, Penjelajah Pecahan!</p>
+<h2 id="finalScore"></h2><p id="message"></p><div class="picture">⭐ 🌟 ⭐</div>
+<button class="primary" onclick="startGame()">MAIN LAGI 🔄</button>
+</section>
+</main>
+<script>
+const questions=[
+{level:"Level 1",icon:"🚪",title:"Gerbang Pengenalan Pecahan",q:"Pada pecahan 1/4, angka 1 disebut sebagai apa?",visual:"<div class='fraction'>1/4</div>",options:["Penyebut","Pembilang","Bilangan bulat","Hasil pembagian"],answer:1,explain:"Angka 1 adalah pembilang, yaitu angka yang menunjukkan bagian yang diambil."},
+{level:"Level 1",icon:"🚪",title:"Gerbang Pengenalan Pecahan",q:"Pada pecahan 1/5, angka 5 disebut sebagai apa?",visual:"<div class='fraction'>1/5</div>",options:["Pembilang","Penjumlahan","Penyebut","Pengurangan"],answer:2,explain:"Angka 5 adalah penyebut, yaitu angka yang menunjukkan jumlah seluruh bagian sama besar."},
+{level:"Level 2",icon:"🌳",title:"Hutan Perbandingan",q:"Manakah pecahan yang nilainya lebih besar?",visual:"<div class='fraction'>1/2 &nbsp; atau &nbsp; 1/4</div>",options:["1/2","1/4"],answer:0,explain:"1/2 lebih besar daripada 1/4. Jika satu benda dibagi menjadi lebih sedikit bagian sama besar, setiap bagiannya lebih besar."},
+{level:"Level 2",icon:"🌳",title:"Hutan Perbandingan",q:"Manakah pecahan yang nilainya lebih besar?",visual:"<div class='fraction'>1/5 &nbsp; atau &nbsp; 1/10</div>",options:["1/5","1/10"],answer:0,explain:"1/5 lebih besar daripada 1/10 karena keseluruhan dibagi menjadi lebih sedikit bagian sama besar."},
+{level:"Level 3",icon:"🌉",title:"Jembatan Tanda Pembanding",q:"Lengkapi perbandingan berikut: 1/2 ... 1/4",visual:"<div class='fraction'>1/2 &nbsp; ... &nbsp; 1/4</div>",options:[">","<","="],answer:0,explain:"1/2 lebih besar daripada 1/4, jadi tanda yang tepat adalah >."},
+{level:"Level 3",icon:"🌉",title:"Jembatan Tanda Pembanding",q:"Lengkapi perbandingan berikut: 1/10 ... 1/5",visual:"<div class='fraction'>1/10 &nbsp; ... &nbsp; 1/5</div>",options:[">","<","="],answer:1,explain:"1/10 lebih kecil daripada 1/5, jadi tanda yang tepat adalah <."},
+{level:"Level 4",icon:"🗼",title:"Menara Urutan Pecahan",q:"Urutkan pecahan berikut dari yang terkecil hingga terbesar: 1/2, 1/4, 1/5.",visual:"<div class='fraction'>1/2 &nbsp; 1/4 &nbsp; 1/5</div>",options:["1/2, 1/4, 1/5","1/5, 1/4, 1/2","1/4, 1/5, 1/2"],answer:1,explain:"Urutan yang benar adalah 1/5, 1/4, kemudian 1/2."},
+{level:"Level 5",icon:"🏰",title:"Kastel Tantangan Terakhir",q:"Ali mengambil 1/3 bagian kertas. Budi mengambil 1/6 bagian kertas yang ukurannya sama. Siapakah yang mengambil bagian lebih besar?",visual:"<div class='fraction'>Ali: 1/3 &nbsp; | &nbsp; Budi: 1/6</div>",options:["Ali","Budi","Keduanya sama besar"],answer:0,explain:"Ali mengambil bagian lebih besar karena 1/3 lebih besar daripada 1/6."}
+];
+let current=0,score=0,answered=false;
+function show(id){["home","quiz","result"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(id).classList.remove("hidden")}
+function startGame(){current=0;score=0;show("quiz");renderQuestion()}
+function renderQuestion(){
+answered=false;const q=questions[current];
+document.getElementById("level").textContent=q.level;document.getElementById("score").textContent="⭐ "+score;
+document.getElementById("icon").textContent=q.icon;document.getElementById("title").textContent=q.title;
+document.getElementById("question").textContent=q.q;document.getElementById("visual").innerHTML=q.visual;
+document.getElementById("bar").style.width=(current/questions.length*100)+"%";
+document.getElementById("feedback").className="hidden feedback";document.getElementById("next").classList.add("hidden");
+const area=document.getElementById("options");area.innerHTML="";
+q.options.forEach((option,index)=>{const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+index)+". "+option;b.onclick=()=>checkAnswer(index,b);area.appendChild(b)});
+}
+function checkAnswer(index,button){
+if(answered)return;answered=true;const q=questions[current];const buttons=document.querySelectorAll(".option");buttons.forEach(b=>b.disabled=true);
+const f=document.getElementById("feedback");f.classList.remove("hidden");
+if(index===q.answer){score++;button.classList.add("correct");f.classList.add("good");f.textContent="🎉 HEBAT! Jawabanmu benar! Kamu mendapatkan satu bintang. "+q.explain}
+else{button.classList.add("wrong");buttons[q.answer].classList.add("correct");f.classList.add("bad");f.textContent="🌱 Belum tepat. Yuk, belajar lagi! "+q.explain}
+document.getElementById("score").textContent="⭐ "+score;document.getElementById("next").classList.remove("hidden");
+document.getElementById("next").textContent=current===questions.length-1?"LIHAT HASIL 🏆":"LANJUT ➜";
+}
+function nextQuestion(){current++;if(current<questions.length)renderQuestion();else{show("result");document.getElementById("finalScore").textContent="Skor kamu: "+score+" dari "+questions.length;document.getElementById("message").textContent=score===questions.length?"Sempurna! Kamu adalah Penjelajah Pecahan Hebat! 🌟":"Terus berlatih, ya! Kamu sudah menyelesaikan semua tantangan. 💪"}}
+</script>
+</body>
+</html>
